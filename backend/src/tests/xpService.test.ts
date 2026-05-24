@@ -3,7 +3,7 @@
  * Tests the gamification XP and level system
  */
 
-import { getUserLevel, XP_REWARDS, LEVELS } from '../src/services/xpService';
+import { getUserLevel, XP_REWARDS, LEVELS } from '../services/xpService';
 
 // ─── getUserLevel ─────────────────────────────────────────────────────────────
 describe('getUserLevel', () => {
@@ -156,13 +156,13 @@ describe('LEVELS array', () => {
   });
 
   it('level numbers are sequential (1, 2, 3...)', () => {
-    LEVELS.forEach((l, i) => {
+    LEVELS.forEach((l: { level: number; name: string; xpRequired: number }, i: number) => {
       expect(l.level).toBe(i + 1);
     });
   });
 
   it('all levels have a non-empty name', () => {
-    LEVELS.forEach((l) => {
+    LEVELS.forEach((l: { level: number; name: string; xpRequired: number }) => {
       expect(typeof l.name).toBe('string');
       expect(l.name.length).toBeGreaterThan(0);
     });

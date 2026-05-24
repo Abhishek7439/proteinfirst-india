@@ -3,7 +3,7 @@
  * Tests the Stanford protein formula from FO501 (Raj Shamani × Prashant Desai)
  */
 
-import { calculateProteinGoal, explainProteinGoal } from '../src/services/goalService';
+import { calculateProteinGoal, explainProteinGoal } from '../services/goalService';
 
 describe('calculateProteinGoal', () => {
   // ─── Activity level multipliers ─────────────────────────────────────────────
