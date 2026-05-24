@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "regions": ["bom1"],
+  "env": {
+    "NEXT_PUBLIC_API_URL": {
+      "description": "Railway backend URL e.g. https://proteinfirst-api.up.railway.app",
+      "required": true
+    }
+  }
+}

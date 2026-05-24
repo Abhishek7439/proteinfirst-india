@@ -23,6 +23,7 @@ import mealRoutes from './routes/meal';
 import analyticsRoutes from './routes/analytics';
 import userRoutes from './routes/user';
 import familyRoutes from './routes/family';
+import { setupSwagger } from './config/swagger';
 
 const app = express();
 
@@ -61,6 +62,9 @@ app.use('/api/v1/meals', mealRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/family', familyRoutes);
+
+// ===== API DOCS =====
+setupSwagger(app);
 
 // ===== ERROR HANDLING =====
 app.use(notFoundHandler);

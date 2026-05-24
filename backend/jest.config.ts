@@ -34,9 +34,7 @@ const config: Config = {
   },
 
   // ─── Setup ─────────────────────────────────────────────────────
-  setupFilesAfterSetup: [
-    '<rootDir>/src/__tests__/setup.ts',
-  ],
+  setupFilesAfterEnv: [],
 
   // ─── Coverage ──────────────────────────────────────────────────
   collectCoverageFrom: [
@@ -49,7 +47,7 @@ const config: Config = {
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'lcov', 'clover'],
-  coverageThresholds: {
+  coverageThreshold: {
     global: {
       branches:   60,
       functions:  60,
