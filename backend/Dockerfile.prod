@@ -1,0 +1,65 @@
+# ProteinFirst India — Production Dockerfile (Multi-stage)
+# "Indians are protein deficient. You don't have to be."
+
+# ──────────────────────────────────────────────────────────────────────
+# Stage 1: Builder — install deps, generate Prisma client, compile TS
+# ──────────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files first (cache layer for npm ci)
+COPY package.json package-lock.json ./
+
+# Install ALL dependencies (including devDependencies for build)
+RUN npm ci
+
+# Copy Prisma schema and generate client
+COPY prisma ./prisma
+RUN npx prisma generate
+
+# Copy source code
+COPY tsconfig.json ./
+COPY src ./src
+
+# Build TypeScript
+RUN npm run build
+
+# Remove devDependencies after build
+RUN npm prune --production
+
+# ──────────────────────────────────────────────────────────────────────
+# Stage 2: Runner — lean production image
+# ──────────────────────────────────────────────────────────────────────
+FROM node:20-alpine AS runner
+
+# Security: run as non-root
+RUN addgroup --system --gid 1001 nodejs \
+ && adduser  --system --uid 1001 appuser
+
+WORKDIR /app
+
+# Copy production node_modules (with Prisma client inside)
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy compiled JS output
+COPY --from=builder /app/dist ./dist
+
+# Copy Prisma schema (needed for migrations at startup)
+COPY --from=builder /app/prisma ./prisma
+
+# Copy package.json (for metadata / npm scripts)
+COPY --from=builder /app/package.json ./
+
+# Switch to non-root user
+USER appuser
+
+# Expose the API port
+EXPOSE 3001
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
+
+# Start the server
+CMD ["node", "dist/server.js"]

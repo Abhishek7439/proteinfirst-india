@@ -1,0 +1,38 @@
+# ProteinFirst India — Development Overrides
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#   OR
+#   npm run docker:dev   (from root package.json)
+
+services:
+  # ─── API: Mount source + hot-reload ────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+      target: builder    # Use builder stage for dev (has all devDeps)
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./backend/prisma:/app/prisma:ro
+      - ./backend/tsconfig.json:/app/tsconfig.json:ro
+    command: npx tsx watch src/server.ts
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+
+  # ─── PostgreSQL: Expose port for local tools ───────────────────────
+  postgres:
+    ports:
+      - "5432:5432"
+
+  # ─── Redis: Expose port for local tools ────────────────────────────
+  redis:
+    ports:
+      - "6379:6379"
+
+  # ─── Elasticsearch: Expose port for local tools ────────────────────
+  elasticsearch:
+    ports:
+      - "9200:9200"

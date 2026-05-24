@@ -1,0 +1,127 @@
+# ProteinFirst India — Production Docker Compose
+# "Indians are protein deficient. You don't have to be."
+#
+# Usage:
+#   docker compose up -d
+#   docker compose logs -f api
+#
+# Inspired by Figuring Out Podcast FO501 — Raj Shamani × Prashant Desai
+
+services:
+  # ─── Nginx Reverse Proxy ───────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: proteinfirst-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      # Uncomment when SSL certs are ready:
+      # - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - proteinfirst-net
+
+  # ─── API Server (Node.js + Express + Prisma) ──────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    container_name: proteinfirst-api
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${DB_USER:-proteinfirst}:${DB_PASS}@postgres:5432/${DB_NAME:-proteinfirst}?schema=public
+      REDIS_URL: redis://:${REDIS_PASS}@redis:6379
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - proteinfirst-net
+
+  # ─── PostgreSQL Database ───────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: proteinfirst-postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-proteinfirst}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME:-proteinfirst}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-proteinfirst}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - proteinfirst-net
+
+  # ─── Redis Cache & Session Store ───────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: proteinfirst-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASS}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASS}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - proteinfirst-net
+
+  # ─── Elasticsearch (Food Search) ───────────────────────────────────
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: proteinfirst-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - proteinfirst-net
+
+# ─── Named Volumes ────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  es_data:
+    driver: local
+
+# ─── Network ──────────────────────────────────────────────────────────
+networks:
+  proteinfirst-net:
+    driver: bridge
