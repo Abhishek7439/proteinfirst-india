@@ -3,21 +3,21 @@ export const Colors = {
   primaryLight: '#FB923C',
   primaryDark: '#EA580C',
   
-  background: '#0F172A',
-  card: '#1E293B',
-  cardLight: '#334155',
-  surface: '#1E293B',
+  background: '#000000', // Pure black
+  card: '#161618', // Very dark matte gray
+  cardLight: '#1C1C1E',
+  surface: '#1A1A1A',
   
-  success: '#10B981',
-  successLight: '#34D399',
+  success: '#22C55E',
+  successLight: '#4ADE80',
   error: '#EF4444',
   warning: '#F59E0B',
   
-  text: '#F8FAFC',
-  textSecondary: '#94A3B8',
-  textMuted: '#64748B',
+  text: '#FFFFFF', // High contrast white
+  textSecondary: '#A1A1AA', // Muted gray
+  textMuted: '#71717A',
   
-  border: '#334155',
+  border: '#27272A', // Extremely subtle border
   
   white: '#FFFFFF',
   black: '#000000',

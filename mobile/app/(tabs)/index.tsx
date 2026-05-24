@@ -1,22 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Colors } from '../../constants/theme';
 
 const { width } = Dimensions.get('window');
-const RING_SIZE = width * 0.55;
-const STROKE = 14;
+const GRID_SPACING = 16;
+const CARD_WIDTH = (width - 40 - GRID_SPACING) / 2;
+const RING_SIZE = CARD_WIDTH * 0.65;
+const STROKE = 8;
 const RADIUS = (RING_SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
-const QUOTES = [
-  "Protein is the building block of life — Prashant Desai",
-  "Indians are protein deficient. You don't have to be. 🇮🇳",
-  "Every dal, every paneer, every egg counts! 💪",
-  "Small protein wins add up to big health gains",
-  "Consistency beats perfection. Log your meals! 📱",
-];
 
 // Mock data
 const CONSUMED = 52;
@@ -26,156 +22,194 @@ const PERCENTAGE = Math.round((CONSUMED / GOAL) * 100);
 const MEALS = [
   { id: '1', name: 'Paneer Tikka', time: '12:30 PM', proteinG: 18, mealType: 'lunch', emoji: '🧀' },
   { id: '2', name: 'Moong Dal + Roti', time: '9:00 AM', proteinG: 14, mealType: 'breakfast', emoji: '🫘' },
-  { id: '3', name: '3 Boiled Eggs', time: '7:30 AM', proteinG: 18, mealType: 'breakfast', emoji: '🥚' },
-];
-
-const BREAKDOWN = [
-  { type: 'Breakfast', g: 32, color: '#F97316' },
-  { type: 'Lunch', g: 18, color: '#FB923C' },
-  { type: 'Dinner', g: 0, color: '#475569' },
-  { type: 'Snacks', g: 2, color: '#FDBA74' },
 ];
 
 export default function HomeScreen() {
-  const [quoteIndex, setQuoteIndex] = useState(0);
   const strokeDashoffset = CIRCUMFERENCE - (CIRCUMFERENCE * Math.min(PERCENTAGE, 100)) / 100;
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setQuoteIndex((i) => (i + 1) % QUOTES.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
-
   const now = new Date();
-  const greeting = now.getHours() < 12 ? 'Good Morning' : now.getHours() < 17 ? 'Good Afternoon' : 'Good Evening';
 
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {/* Header */}
+        
+        {/* Top Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>{greeting} 👋</Text>
-            <Text style={styles.date}>{now.toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
+            <Text style={styles.headerTitle}>ProteinFirst</Text>
+            <Text style={styles.dateText}>{now.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
           </View>
-          <View style={styles.streakBadge}>
-            <Text style={styles.streakText}>🔥 12</Text>
-          </View>
+          <TouchableOpacity style={styles.settingsBtn}>
+            <Ionicons name="settings-outline" size={22} color={Colors.textSecondary} />
+          </TouchableOpacity>
         </View>
 
-        {/* Protein Ring */}
-        <View style={styles.ringContainer}>
-          <Svg width={RING_SIZE} height={RING_SIZE}>
-            {/* Background ring */}
-            <Circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RADIUS}
-              stroke="#334155"
-              strokeWidth={STROKE}
-              fill="none"
-            />
-            {/* Progress ring */}
-            <Circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RADIUS}
-              stroke="#F97316"
-              strokeWidth={STROKE}
-              fill="none"
-              strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-              strokeDashoffset={strokeDashoffset}
-              strokeLinecap="round"
-              rotation={-90}
-              origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
-            />
-          </Svg>
-          <View style={styles.ringCenter}>
-            <Text style={styles.consumedText}>{CONSUMED}g</Text>
-            <Text style={styles.goalText}>of {GOAL}g</Text>
-            <Text style={styles.percentText}>{PERCENTAGE}%</Text>
-          </View>
-        </View>
-
-        {/* Remaining */}
-        <Text style={styles.remainingText}>
-          {GOAL - CONSUMED}g remaining · Try some soya chunks (52g/100g)!
-        </Text>
-
-        {/* Meal Breakdown */}
-        <View style={styles.breakdownRow}>
-          {BREAKDOWN.map((b) => (
-            <View key={b.type} style={styles.breakdownItem}>
-              <View style={[styles.breakdownBar, { backgroundColor: b.color }]}>
-                <View style={[styles.breakdownFill, { width: `${Math.min((b.g / GOAL) * 300, 100)}%`, backgroundColor: b.color }]} />
+        {/* Challenge Banner */}
+        <TouchableOpacity style={styles.bannerContainer}>
+          <LinearGradient
+            colors={[Colors.primary, Colors.primaryDark]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerGradient}
+          >
+            <View style={styles.bannerContent}>
+              <View>
+                <Text style={styles.bannerTitle}>Daily Challenge</Text>
+                <Text style={styles.bannerSubtitle}>Hit your protein goal today</Text>
               </View>
-              <Text style={styles.breakdownLabel}>{b.type}</Text>
-              <Text style={styles.breakdownValue}>{b.g}g</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Recent Meals */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today's Meals</Text>
-          {MEALS.map((meal) => (
-            <View key={meal.id} style={styles.mealCard}>
-              <Text style={styles.mealEmoji}>{meal.emoji}</Text>
-              <View style={styles.mealInfo}>
-                <Text style={styles.mealName}>{meal.name}</Text>
-                <Text style={styles.mealTime}>{meal.time} · {meal.mealType}</Text>
+              <View style={styles.bannerIconBox}>
+                <Ionicons name="trophy" size={24} color={Colors.white} />
               </View>
-              <Text style={styles.mealProtein}>+{meal.proteinG}g</Text>
             </View>
-          ))}
+          </LinearGradient>
+        </TouchableOpacity>
+
+        {/* 2x2 Stats Grid */}
+        <View style={styles.gridContainer}>
+          {/* Progress Card */}
+          <View style={styles.gridCard}>
+            <Text style={styles.cardLabel}>Progress</Text>
+            <View style={styles.progressRow}>
+              <View>
+                <Text style={styles.cardValueMain}>{CONSUMED}</Text>
+                <Text style={styles.cardValueSub}>/{GOAL}g</Text>
+              </View>
+              <View style={styles.ringWrapper}>
+                <Svg width={RING_SIZE} height={RING_SIZE}>
+                  <Circle cx={RING_SIZE/2} cy={RING_SIZE/2} r={RADIUS} stroke={Colors.border} strokeWidth={STROKE} fill="none" />
+                  <Circle
+                    cx={RING_SIZE/2} cy={RING_SIZE/2} r={RADIUS} stroke={Colors.success} strokeWidth={STROKE} fill="none"
+                    strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+                    strokeDashoffset={strokeDashoffset}
+                    strokeLinecap="round" rotation={-90} origin={`${RING_SIZE/2}, ${RING_SIZE/2}`}
+                  />
+                </Svg>
+              </View>
+            </View>
+          </View>
+
+          {/* Streak Card */}
+          <View style={styles.gridCard}>
+            <Text style={styles.cardLabel}>Streak</Text>
+            <View style={styles.cardBody}>
+              <Text style={styles.cardValueLarge}>12</Text>
+              <Text style={styles.cardUnit}>Days</Text>
+            </View>
+            <View style={styles.streakIndicatorRow}>
+              {[1, 2, 3, 4, 5].map((_, i) => (
+                <View key={i} style={[styles.streakDot, i < 4 ? styles.streakDotActive : {}]} />
+              ))}
+            </View>
+          </View>
+
+          {/* Meals (Submissions) Card */}
+          <View style={styles.gridCard}>
+            <Text style={styles.cardLabel}>Meals Logged</Text>
+            <View style={styles.cardBody}>
+              <Text style={styles.cardValueLarge}>3</Text>
+            </View>
+            <View style={styles.activityGrid}>
+              {[...Array(15)].map((_, i) => (
+                <View key={i} style={[styles.activityDot, i < 3 ? styles.activityDotActive : {}]} />
+              ))}
+            </View>
+          </View>
+
+          {/* AI Insight Card */}
+          <View style={styles.gridCard}>
+            <Text style={styles.cardLabel}>AI Insight</Text>
+            <View style={styles.cardBodyVertical}>
+              <Text style={styles.cardValueMain}>26g</Text>
+              <Text style={styles.cardValueSub}>Shortfall</Text>
+            </View>
+            <Text style={styles.insightMiniText}>Need dinner recommendation?</Text>
+          </View>
         </View>
 
-        {/* Quote */}
-        <View style={styles.quoteCard}>
-          <Text style={styles.quoteText}>"{QUOTES[quoteIndex]}"</Text>
+        {/* Section Title */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Logs</Text>
+          <TouchableOpacity><Text style={styles.seeAllText}>See All</Text></TouchableOpacity>
         </View>
 
-        <View style={{ height: 100 }} />
+        {/* Premium List Items */}
+        {MEALS.map((meal) => (
+          <TouchableOpacity key={meal.id} style={styles.listItem}>
+            <View style={styles.listIconBox}>
+              <Text style={styles.listEmoji}>{meal.emoji}</Text>
+            </View>
+            <View style={styles.listInfo}>
+              <Text style={styles.listName}>{meal.name}</Text>
+              <Text style={styles.listTime}>{meal.mealType} • {meal.time}</Text>
+            </View>
+            <Text style={styles.listValue}>+{meal.proteinG}g</Text>
+            <Ionicons name="chevron-forward" size={16} color={Colors.textMuted} />
+          </TouchableOpacity>
+        ))}
+
+        <View style={{ height: 120 }} />
       </ScrollView>
 
-      {/* FAB */}
+      {/* Modern FAB */}
       <TouchableOpacity style={styles.fab} onPress={() => router.push('/(tabs)/log')}>
-        <Ionicons name="add" size={28} color="#fff" />
+        <LinearGradient colors={[Colors.primary, Colors.primaryLight]} style={styles.fabGradient}>
+          <Ionicons name="add" size={30} color={Colors.white} />
+        </LinearGradient>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  scroll: { padding: 20, paddingTop: 56 },
+  container: { flex: 1, backgroundColor: Colors.background },
+  scroll: { padding: 20, paddingTop: 60 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  greeting: { fontSize: 24, fontWeight: '700', color: '#fff' },
-  date: { fontSize: 14, color: '#94A3B8', marginTop: 2 },
-  streakBadge: { backgroundColor: '#F97316', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
-  streakText: { fontSize: 16, fontWeight: '700', color: '#fff' },
-  ringContainer: { alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  ringCenter: { position: 'absolute', alignItems: 'center' },
-  consumedText: { fontSize: 42, fontWeight: '800', color: '#F97316' },
-  goalText: { fontSize: 16, color: '#94A3B8' },
-  percentText: { fontSize: 14, fontWeight: '700', color: '#10B981', marginTop: 4 },
-  remainingText: { textAlign: 'center', color: '#94A3B8', fontSize: 13, marginBottom: 24, paddingHorizontal: 20 },
-  breakdownRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 28, gap: 8 },
-  breakdownItem: { flex: 1, alignItems: 'center' },
-  breakdownBar: { width: '100%', height: 6, borderRadius: 3, backgroundColor: '#334155', marginBottom: 6, opacity: 0.4 },
-  breakdownFill: { height: '100%', borderRadius: 3, opacity: 1 },
-  breakdownLabel: { fontSize: 11, color: '#64748B', marginBottom: 2 },
-  breakdownValue: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 12 },
-  mealCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', borderRadius: 16, padding: 16, marginBottom: 8, borderWidth: 1, borderColor: '#334155' },
-  mealEmoji: { fontSize: 28, marginRight: 12 },
-  mealInfo: { flex: 1 },
-  mealName: { fontSize: 15, fontWeight: '600', color: '#fff' },
-  mealTime: { fontSize: 12, color: '#64748B', marginTop: 2, textTransform: 'capitalize' },
-  mealProtein: { fontSize: 18, fontWeight: '800', color: '#F97316' },
-  quoteCard: { backgroundColor: '#1E293B', borderRadius: 16, padding: 20, borderLeftWidth: 3, borderLeftColor: '#F97316' },
-  quoteText: { fontSize: 14, color: '#94A3B8', fontStyle: 'italic', lineHeight: 22 },
-  fab: { position: 'absolute', bottom: 90, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: '#F97316', alignItems: 'center', justifyContent: 'center', shadowColor: '#F97316', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
+  headerTitle: { fontSize: 24, fontFamily: 'Nunito-ExtraBold', color: Colors.text },
+  dateText: { fontSize: 13, fontFamily: 'Inter-Medium', color: Colors.textSecondary, marginTop: 2 },
+  settingsBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.border },
+  
+  bannerContainer: { marginBottom: 24, borderRadius: 20, overflow: 'hidden' },
+  bannerGradient: { padding: 20 },
+  bannerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  bannerTitle: { fontSize: 20, fontFamily: 'Nunito-Bold', color: Colors.white, marginBottom: 4 },
+  bannerSubtitle: { fontSize: 14, fontFamily: 'Inter-Medium', color: 'rgba(255,255,255,0.8)' },
+  bannerIconBox: { width: 48, height: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  
+  gridContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_SPACING, marginBottom: 24 },
+  gridCard: { width: CARD_WIDTH, backgroundColor: Colors.card, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: Colors.border, justifyContent: 'space-between' },
+  cardLabel: { fontSize: 13, fontFamily: 'Inter-Medium', color: Colors.textSecondary, marginBottom: 12 },
+  
+  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  cardValueMain: { fontSize: 28, fontFamily: 'Nunito-Bold', color: Colors.text },
+  cardValueSub: { fontSize: 12, fontFamily: 'Inter-Medium', color: Colors.textMuted },
+  ringWrapper: { width: RING_SIZE, height: RING_SIZE },
+  
+  cardBody: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 8 },
+  cardBodyVertical: { marginBottom: 8 },
+  cardValueLarge: { fontSize: 32, fontFamily: 'Nunito-ExtraBold', color: Colors.text },
+  cardUnit: { fontSize: 14, fontFamily: 'Inter-Medium', color: Colors.textSecondary, marginLeft: 4 },
+  
+  streakIndicatorRow: { flexDirection: 'row', gap: 4 },
+  streakDot: { width: 12, height: 4, borderRadius: 2, backgroundColor: Colors.border },
+  streakDotActive: { backgroundColor: Colors.success },
+  
+  activityGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, width: '100%' },
+  activityDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.border },
+  activityDotActive: { backgroundColor: Colors.success },
+  
+  insightMiniText: { fontSize: 11, fontFamily: 'Inter-Medium', color: Colors.primaryLight },
+
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  sectionTitle: { fontSize: 18, fontFamily: 'Nunito-Bold', color: Colors.text },
+  seeAllText: { fontSize: 14, fontFamily: 'Inter-Medium', color: Colors.primary },
+  
+  listItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.card, borderRadius: 16, padding: 16, marginBottom: 8, borderWidth: 1, borderColor: Colors.border },
+  listIconBox: { width: 44, height: 44, borderRadius: 12, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  listEmoji: { fontSize: 22 },
+  listInfo: { flex: 1 },
+  listName: { fontSize: 15, fontFamily: 'Inter-SemiBold', color: Colors.text, marginBottom: 2 },
+  listTime: { fontSize: 12, fontFamily: 'Inter-Medium', color: Colors.textMuted, textTransform: 'capitalize' },
+  listValue: { fontSize: 16, fontFamily: 'Inter-Bold', color: Colors.success, marginRight: 8 },
+  
+  fab: { position: 'absolute', bottom: 100, right: 20, shadowColor: Colors.primary, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 16, elevation: 10 },
+  fabGradient: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
 });
