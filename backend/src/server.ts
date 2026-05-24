@@ -23,6 +23,7 @@ import mealRoutes from './routes/meal';
 import analyticsRoutes from './routes/analytics';
 import userRoutes from './routes/user';
 import familyRoutes from './routes/family';
+import whatsappRoutes from './routes/whatsapp';
 import { setupSwagger } from './config/swagger';
 
 const app = express();
@@ -36,6 +37,7 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
+// Twilio sends urlencoded requests
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('combined', {
   stream: { write: (message: string) => logger.info(message.trim()) },
@@ -62,6 +64,7 @@ app.use('/api/v1/meals', mealRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/family', familyRoutes);
+app.use('/api/v1/whatsapp', whatsappRoutes);
 
 // ===== API DOCS =====
 setupSwagger(app);

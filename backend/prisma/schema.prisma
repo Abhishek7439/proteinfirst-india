@@ -11,28 +11,28 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(uuid())
-  name          String    @db.VarChar(100)
-  email         String    @unique @db.VarChar(255)
-  passwordHash  String?   @map("password_hash")
-  googleId      String?   @unique @map("google_id")
-  avatarUrl     String?   @map("avatar_url")
+  id            String   @id @default(uuid())
+  name          String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(255)
+  passwordHash  String?  @map("password_hash")
+  googleId      String?  @unique @map("google_id")
+  avatarUrl     String?  @map("avatar_url")
   age           Int?
-  weightKg      Decimal?  @map("weight_kg") @db.Decimal(5, 2)
-  heightCm      Decimal?  @map("height_cm") @db.Decimal(5, 2)
+  weightKg      Decimal? @map("weight_kg") @db.Decimal(5, 2)
+  heightCm      Decimal? @map("height_cm") @db.Decimal(5, 2)
   gender        String?
-  activityLevel String?   @map("activity_level")
+  activityLevel String?  @map("activity_level")
   // Activity levels: sedentary | light | moderate | active | very_active
-  dietType      String?   @map("diet_type")
+  dietType      String?  @map("diet_type")
   // Diet types: vegetarian | vegan | non_vegetarian | eggetarian
-  proteinGoalG  Decimal?  @map("protein_goal_g") @db.Decimal(6, 2)
-  fcmToken      String?   @map("fcm_token")
-  notifyPrefs   Json      @default("{\"morning\":true,\"meal_reminder\":true,\"achievement\":true,\"weekly\":true}")
-  xp            Int       @default(0)
-  level         Int       @default(1)
-  levelName     String?   @default("Rookie") @map("level_name")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  proteinGoalG  Decimal? @map("protein_goal_g") @db.Decimal(6, 2)
+  fcmToken      String?  @map("fcm_token")
+  notifyPrefs   Json     @default("{\"morning\":true,\"meal_reminder\":true,\"achievement\":true,\"weekly\":true}")
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  levelName     String?  @default("Rookie") @map("level_name")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
 
   mealLogs      MealLog[]
   notifications Notification[]
@@ -43,46 +43,46 @@ model User {
 }
 
 model FoodItem {
-  id             String    @id @default(uuid())
-  name           String    @db.VarChar(200)
-  nameHindi      String?   @map("name_hindi") @db.VarChar(200)
-  proteinPer100g Decimal   @map("protein_per_100g") @db.Decimal(6, 2)
-  calsPer100g    Decimal?  @map("cals_per_100g") @db.Decimal(6, 2)
-  carbsPer100g   Decimal?  @map("carbs_per_100g") @db.Decimal(6, 2)
-  fatPer100g     Decimal?  @map("fat_per_100g") @db.Decimal(6, 2)
+  id             String   @id @default(uuid())
+  name           String   @db.VarChar(200)
+  nameHindi      String?  @map("name_hindi") @db.VarChar(200)
+  proteinPer100g Decimal  @map("protein_per_100g") @db.Decimal(6, 2)
+  calsPer100g    Decimal? @map("cals_per_100g") @db.Decimal(6, 2)
+  carbsPer100g   Decimal? @map("carbs_per_100g") @db.Decimal(6, 2)
+  fatPer100g     Decimal? @map("fat_per_100g") @db.Decimal(6, 2)
   category       String?
   // Categories: dal | dairy | protein | grain | snack | vegetable | supplement | fruit
-  cuisineType    String?   @map("cuisine_type")
+  cuisineType    String?  @map("cuisine_type")
   // Cuisine types: north_indian | south_indian | gujarati | punjabi | bengali | maharashtrian | pan_indian
-  isVegetarian   Boolean   @default(true) @map("is_vegetarian")
-  isVegan        Boolean   @default(false) @map("is_vegan")
+  isVegetarian   Boolean  @default(true) @map("is_vegetarian")
+  isVegan        Boolean  @default(false) @map("is_vegan")
   barcode        String?
-  servingSizeG   Decimal   @default(100) @map("serving_size_g") @db.Decimal(6, 2)
-  dataSource     String?   @map("data_source")
+  servingSizeG   Decimal  @default(100) @map("serving_size_g") @db.Decimal(6, 2)
+  dataSource     String?  @map("data_source")
   // Data sources: ICMR | USDA | manual
-  verified       Boolean   @default(false)
-  createdAt      DateTime  @default(now()) @map("created_at")
+  verified       Boolean  @default(false)
+  createdAt      DateTime @default(now()) @map("created_at")
 
-  mealLogs       MealLog[]
+  mealLogs MealLog[]
 
   @@map("food_items")
 }
 
 model MealLog {
-  id           String    @id @default(uuid())
-  userId       String    @map("user_id")
-  foodItemId   String?   @map("food_item_id")
-  customFood   Json?     @map("custom_food")
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  foodItemId String?  @map("food_item_id")
+  customFood Json?    @map("custom_food")
   // Custom food format: { name: string, proteinG: number }
-  quantityG    Decimal   @map("quantity_g") @db.Decimal(7, 2)
-  proteinG     Decimal   @map("protein_g") @db.Decimal(6, 2)
-  mealType     String    @map("meal_type")
+  quantityG  Decimal  @map("quantity_g") @db.Decimal(7, 2)
+  proteinG   Decimal  @map("protein_g") @db.Decimal(6, 2)
+  mealType   String   @map("meal_type")
   // Meal types: breakfast | lunch | dinner | snacks | pre_workout | post_workout
-  loggedAt     DateTime  @default(now()) @map("logged_at")
-  notes        String?
+  loggedAt   DateTime @default(now()) @map("logged_at")
+  notes      String?
 
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  foodItem     FoodItem? @relation(fields: [foodItemId], references: [id])
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodItem FoodItem? @relation(fields: [foodItemId], references: [id])
 
   @@index([userId, loggedAt])
   @@map("meal_logs")
@@ -102,7 +102,7 @@ model Notification {
   status      String    @default("pending")
   // Statuses: pending | sent | read | failed
 
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, status])
   @@map("notifications")
@@ -117,21 +117,23 @@ model Achievement {
   description String?
   earnedAt    DateTime @default(now()) @map("earned_at")
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("achievements")
 }
 
 model FamilyMember {
-  id            String   @id @default(uuid())
-  userId        String   @map("user_id")
-  name          String   @db.VarChar(100)
-  age           Int?
-  weightKg      Decimal? @map("weight_kg") @db.Decimal(5, 2)
-  activityLevel String?  @map("activity_level")
-  dietType      String?  @map("diet_type")
-  proteinGoalG  Decimal? @map("protein_goal_g") @db.Decimal(6, 2)
-  createdAt     DateTime @default(now()) @map("created_at")
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  name           String   @db.VarChar(100)
+  age            Int?
+  weightKg       Decimal? @map("weight_kg") @db.Decimal(5, 2)
+  activityLevel  String?  @map("activity_level")
+  dietType       String?  @map("diet_type")
+  proteinGoalG   Decimal? @map("protein_goal_g") @db.Decimal(6, 2)
+  whatsappNumber String?  @unique @map("whatsapp_number") @db.VarChar(20)
+  createdAt      DateTime @default(now()) @map("created_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@map("family_members")
 }

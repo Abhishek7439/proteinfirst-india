@@ -138,3 +138,29 @@ export async function generateDailyInsight(userId: string): Promise<string> {
     throw error;
   }
 }
+
+export async function extractFoodFromTranscript(transcript: string): Promise<Array<{ name: string; quantityG: number; proteinG: number }>> {
+  try {
+    const response = await client.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 300,
+      messages: [
+        {
+          role: 'user',
+          content: `Extract food items, quantity in grams, and estimated protein in grams from this transcript: "${transcript}".
+Return ONLY a valid JSON array of objects with keys: "name", "quantityG", "proteinG". No markdown, no explanations. Make reasonable estimates if quantity is vague (e.g., "1 katori dal" = ~150g).`,
+        },
+      ],
+      system: `You are an Indian nutrition expert. Output strictly valid JSON arrays.`,
+    });
+
+    const text = response.content[0].type === 'text' ? response.content[0].text : '[]';
+    // Clean up potential markdown blocks if Claude includes them despite instructions
+    const cleanedText = text.replace(/```json/g, '').replace(/```/g, '').trim();
+    
+    return JSON.parse(cleanedText);
+  } catch (error) {
+    logger.error('Failed to extract food from transcript:', error);
+    return [];
+  }
+}
